@@ -3,9 +3,12 @@ import { mountPage } from "./mountPage";
 import type { ModelRef } from "@webspatial/react-sdk";
 import { useEffect, useRef, useState } from "react";
 import Model3D from "./components/Model3D";
+import useOrbit from "./components/useOrbit";
 
-const ROTATION_DEGREES_PER_SECOND = 30;
 const productId = new URLSearchParams(window.location.search).get("id");
+const orbitModes = ["stagemode", "css", "entityTransform"] as const;
+
+type OrbitMode = (typeof orbitModes)[number];
 
 type ModelGeometryRef = ModelRef & {
   readonly boundingBoxExtents: DOMPointReadOnly;
@@ -21,28 +24,12 @@ type ModelMetrics = {
 export default function ProductPage() {
   const product = products.find((candidate) => candidate.id === productId);
   const modelRef = useRef<ModelGeometryRef>(null);
+  const [orbitMode, setOrbitMode] = useState<OrbitMode>(orbitModes[0]);
   const [modelMetrics, setModelMetrics] = useState<ModelMetrics>();
 
+  useOrbit(modelRef, orbitMode === "entityTransform");
   useEffect(() => {
     let mounted = true;
-    let lastTimestamp: DOMHighResTimeStamp | undefined;
-
-    function animate(timestamp: DOMHighResTimeStamp) {
-      if (!mounted) return;
-
-      const deltaSeconds =
-        lastTimestamp === undefined ? 0 : (timestamp - lastTimestamp) / 1000;
-      lastTimestamp = timestamp;
-      const { current } = modelRef;
-      if (current) {
-        const rotY = ROTATION_DEGREES_PER_SECOND * deltaSeconds;
-        current.entityTransform = DOMMatrix.fromMatrix(
-          current.entityTransform,
-        ).rotateSelf(0, rotY, 0);
-      }
-      requestAnimationFrame(animate);
-    }
-
     const model = modelRef.current;
     model?.ready?.then(() => {
       if (!mounted) return;
@@ -67,13 +54,12 @@ export default function ProductPage() {
         ),
       );
       setModelMetrics({ boundingBoxExtents, boundingBoxCenter, scale });
-      requestAnimationFrame(animate);
     });
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [modelRef]);
 
   if (!product) {
     console.warn(`Product ${productId} not found`);
@@ -84,7 +70,8 @@ export default function ProductPage() {
       <title>{product.name}</title>
       <h1>{product.name}</h1>
       <Model3D
-        className="model"
+        className={orbitMode === "css" ? "model orbitCSS" : "model"}
+        stagemode={orbitMode === "stagemode" ? "orbit" : "none"}
         src={product.model}
         poster={product.image}
         alt={product.name}
@@ -93,6 +80,22 @@ export default function ProductPage() {
       <article>
         <h2>Description</h2>
         <dl>
+          <dt>
+            <label htmlFor="orbit-mode">Orbit mode</label>
+          </dt>
+          <dd>
+            <select
+              id="orbit-mode"
+              value={orbitMode}
+              onChange={(e) => setOrbitMode(e.currentTarget.value as OrbitMode)}
+            >
+              {orbitModes.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </dd>
           <dt>Description</dt>
           <dd>{product.description}</dd>
           <dt>Price</dt>
