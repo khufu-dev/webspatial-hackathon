@@ -80,7 +80,7 @@ export default function ProductPage() {
     return (location.href = "/");
   }
   return (
-    <>
+    <main>
       <title>{product.name}</title>
       <h1>{product.name}</h1>
       <Model3D
@@ -111,7 +111,7 @@ export default function ProductPage() {
         </dl>
         <a href="/">Back to Store</a>
       </article>
-    </>
+    </main>
   );
 }
 
