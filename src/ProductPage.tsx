@@ -34,24 +34,13 @@ export default function ProductPage() {
     model?.ready?.then(() => {
       if (!mounted) return;
 
-      const { boundingBoxExtents, boundingBoxCenter, entityTransform } = model;
+      const { boundingBoxExtents, boundingBoxCenter } = model;
+      const transform = model.entityTransform;
       // @TODO: Remove optional entityTransform once it's implemented
       const scale = new DOMPointReadOnly(
-        Math.hypot(
-          entityTransform?.m11,
-          entityTransform?.m12,
-          entityTransform?.m13,
-        ),
-        Math.hypot(
-          entityTransform?.m21,
-          entityTransform?.m22,
-          entityTransform?.m23,
-        ),
-        Math.hypot(
-          entityTransform?.m31,
-          entityTransform?.m32,
-          entityTransform?.m33,
-        ),
+        Math.hypot(transform?.m11, transform?.m12, transform?.m13),
+        Math.hypot(transform?.m21, transform?.m22, transform?.m23),
+        Math.hypot(transform?.m31, transform?.m32, transform?.m33),
       );
       setModelMetrics({ boundingBoxExtents, boundingBoxCenter, scale });
     });
