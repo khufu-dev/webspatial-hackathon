@@ -15,7 +15,6 @@ main {
   min-width: 200px;
   min-height: 200px;
   position: relative;
-  background-color: rgba(255, 255, 255, 0.01);
 }
 
 .orbitCSS {
