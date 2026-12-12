@@ -11,7 +11,7 @@ export default function MainPage() {
   return (
     <>
       <header>
-        <h1 enable-xr>WebSpatial Store</h1>
+        <h1 enable-xr>WebSpatial Stores</h1>
       </header>
       <main>
         {products.slice(0, count).map((product) => (
